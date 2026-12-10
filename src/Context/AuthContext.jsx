@@ -1,48 +1,39 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { supabase } from "../lib/supabaseClient";
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try {
-      const savedUser = sessionStorage.getItem("clutchUser");
-      return savedUser ? JSON.parse(savedUser) : null;
-    } catch {
-      return null;
-    }
-  });
-
-  const isAuthenticated = Boolean(user);
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user) {
-      sessionStorage.setItem("clutchUser", JSON.stringify(user));
-    } else {
-      sessionStorage.removeItem("clutchUser");
-    }
-  }, [user]);
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      setLoading(false);
+    });
 
-  const login = (userData) => {
-    setUser(userData);
-  };
+    return () => subscription.unsubscribe();
+  }, []);
 
-  const signup = (userData) => {
-    setUser(userData);
-  };
+  const account = session?.user;
+  const user = account
+    ? {
+        id: account.id,
+        email: account.email,
+        stageName: account.user_metadata?.stageName,
+      }
+    : null;
 
-  const logout = () => {
-    setUser(null);
-  };
+  function logout() {
+    return supabase.auth.signOut({ scope: "local" });
+  }
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated,
-        login,
-        signup,
-        logout,
-      }}
+      value={{ user, loading, isAuthenticated: Boolean(user), logout }}
     >
       {children}
     </AuthContext.Provider>
