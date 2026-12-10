@@ -9,12 +9,13 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-import { useAuth } from "../Context/AuthContext";
+import { supabase } from "../lib/supabaseClient";
+
 import "./Signup.css";
 
 export default function Signup() {
   const navigate = useNavigate();
-  const { signup } = useAuth();
+  
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -28,8 +29,9 @@ export default function Signup() {
   });
 
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
-  function handleChange(event) {
+ function handleChange(event) {
     const { name, value, checked, type } = event.target;
 
     setFormData((previous) => ({
@@ -40,16 +42,17 @@ export default function Signup() {
     setError("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    setMessage("");
 
     const stageName = formData.stageName.trim();
     const email = formData.email.trim().toLowerCase();
     const password = formData.password;
     const confirmPassword = formData.confirmPassword;
 
-    if (!stageName || !password || !confirmPassword) {
+    if (!stageName || !email || !password || !confirmPassword) {
       setError("Please fill in all required fields.");
       return;
     }
@@ -74,65 +77,23 @@ export default function Signup() {
       return;
     }
 
-    let storedAccounts = [];
+    const { data, error: signupError } = await supabase.auth.signUp({
+  email,
+  password,
+  options: { data: { stageName } },
+});
 
-    try {
-      storedAccounts = JSON.parse(
-        localStorage.getItem("clutchAccounts") || "[]"
-      );
+if (signupError) {
+  setError(signupError.message);
+  return;
+}
 
-      if (!Array.isArray(storedAccounts)) {
-        setError("Saved account data is invalid. Please try again.");
-        return;
-      }
-    } catch {
-      setError("Could not read saved accounts. Please try again.");
-      return;
-    }
+if (!data.session) {
+  setMessage("Check your email to confirm your account, then log in.");
+  return;
+}
 
-    if (
-      email &&
-      storedAccounts.some(
-        (account) => account.email?.trim().toLowerCase() === email
-      )
-    ) {
-      setError("An account with this email already exists. Please log in.");
-      return;
-    }
-
-    if (
-      storedAccounts.some(
-        (account) =>
-          account.stageName?.trim().toLowerCase() ===
-          stageName.toLowerCase()
-      )
-    ) {
-      setError("This stage name is already taken. Please choose another.");
-      return;
-    }
-
-    const newAccount = {
-      stageName,
-      email,
-      password,
-    };
-
-    try {
-      localStorage.setItem(
-        "clutchAccounts",
-        JSON.stringify([...storedAccounts, newAccount])
-      );
-    } catch {
-      setError("Could not save your account. Please try again.");
-      return;
-    }
-
-    signup({
-      stageName: newAccount.stageName,
-      email: newAccount.email,
-    });
-
-    navigate("/dashboard", { replace: true });
+navigate("/dashboard", { replace: true });
   }
 
   return (
@@ -233,6 +194,8 @@ export default function Signup() {
                 <a href="#privacy">Privacy Policy</a>.
               </span>
             </label>
+
+            {message && <p role="status">{message}</p>}
 
             {error && (
               <p className="auth-form-message auth-form-error" role="alert">
