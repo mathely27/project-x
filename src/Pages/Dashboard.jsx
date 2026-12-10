@@ -26,6 +26,7 @@ import {
   Sun,
   Settings,
   UserCircle,
+  LogOut,
 } from "lucide-react";
 
 function Dashboard() {
@@ -109,12 +110,14 @@ function Dashboard() {
             </nav>
 
             <div className="sidebar-bottom">
-              <button type="button">GO_PRO</button>
-              <p>? HELP</p>
-
-              <p onClick={handleLogout} style={{ cursor: "pointer" }}>
-                ↪ LOGOUT
-              </p>
+              <button
+                type="button"
+                className="sidebar-logout"
+                onClick={handleLogout}
+              >
+                <LogOut size={20} aria-hidden="true" />
+                Logout
+              </button>
             </div>
           </aside>
 
