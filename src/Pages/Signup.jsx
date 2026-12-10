@@ -25,18 +25,17 @@ export default function Signup() {
     email: "",
     password: "",
     confirmPassword: "",
-    terms: false,
   });
 
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
  function handleChange(event) {
-    const { name, value, checked, type } = event.target;
+    const { name, value } = event.target;
 
     setFormData((previous) => ({
       ...previous,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: value,
     }));
 
     setError("");
@@ -69,11 +68,6 @@ export default function Signup() {
 
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
-      return;
-    }
-
-    if (!formData.terms) {
-      setError("Please accept the Terms and Privacy Policy.");
       return;
     }
 
@@ -178,21 +172,6 @@ navigate("/dashboard", { replace: true });
                   <Eye size={19} />
                 )}
               </button>
-            </label>
-
-            <label className="terms-option">
-              <input
-                type="checkbox"
-                name="terms"
-                checked={formData.terms}
-                onChange={handleChange}
-                required
-              />
-
-              <span>
-                I agree to the <a href="#terms">Terms of Service</a> and{" "}
-                <a href="#privacy">Privacy Policy</a>.
-              </span>
             </label>
 
             {message && <p role="status">{message}</p>}

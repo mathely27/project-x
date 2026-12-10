@@ -1,18 +1,40 @@
+import { useEffect, useRef } from "react";
 import { Keyboard, Mouse, Timer } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../Context/AuthContext";
 
 function ActiveModules({ setActiveMenu }) {
+    const cardsRef = useRef(null);
     const navigate = useNavigate();
     const { isAuthenticated } = useAuth();
 
-    const handleGameClick = (game, available = false) => {
+    useEffect(() => {
+        if (!("IntersectionObserver" in window)) return;
+
+        const cards = cardsRef.current.querySelectorAll(".module-card");
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.remove("waiting-for-scroll");
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        cards.forEach((card) => {
+            card.classList.add("waiting-for-scroll");
+            observer.observe(card);
+        });
+
+        return () => {
+            observer.disconnect();
+            cards.forEach((card) => card.classList.remove("waiting-for-scroll"));
+        };
+    }, []);
+
+    const handleGameClick = (game) => {
         if (!isAuthenticated) {
             navigate("/login");
-            return;
-        }
-
-        if (!available) {
             return;
         }
 
@@ -29,12 +51,12 @@ function ActiveModules({ setActiveMenu }) {
         <div className="active-modules">
             <h2>ACTIVE_MODULES</h2>
 
-            <div className="module-list">
+            <div className="module-list" ref={cardsRef}>
                 <div className="module-card">
                     <Timer />
                     <h3>F1 REACTION</h3>
                     <p>Test your reaction when lights go out.</p>
-                    <button onClick={() => handleGameClick("reaction", true)}>
+                    <button onClick={() => handleGameClick("reaction")}>
                         LAUNCH
                     </button>
                 </div>
@@ -42,7 +64,7 @@ function ActiveModules({ setActiveMenu }) {
                     <Mouse />
                     <h3>CPS KING</h3>
                     <p>Test how fast you can click.</p>
-                    <button onClick={() => handleGameClick("cpsKing", true)}>
+                    <button onClick={() => handleGameClick("cpsKing")}>
                         LAUNCH
                     </button>
                 </div>
@@ -50,7 +72,7 @@ function ActiveModules({ setActiveMenu }) {
                     <Keyboard />
                     <h3>COLOUR CLASH</h3>
                     <p>Challenge your memory and focus.</p>
-                    <button onClick={() => handleGameClick("colorClash", true)}>
+                    <button onClick={() => handleGameClick("colorClash")}>
                         LAUNCH
                     </button>
                 </div>
@@ -58,60 +80,8 @@ function ActiveModules({ setActiveMenu }) {
                     <Keyboard />
                     <h3>MEMORY TYPING</h3>
                     <p>Test your typing speed and accuracy.</p>
-                    <button onClick={() => handleGameClick("typing", true)}>
+                    <button onClick={() => handleGameClick("typing")}>
                         LAUNCH
-                    </button>
-                </div>
-                <div className="module-card">
-                    <Keyboard />
-                    <h3>FLASH RECALL</h3>
-                    <p>Challenge your speed with words.</p>
-                    <button onClick={() => handleGameClick("flashRecall")}>
-                        COMING SOON!
-                    </button>
-                </div>
-
-
-
-
-
-
-
-                <div className="module-card">
-                    <Timer />
-                    <h3>NUMBER RUSH</h3>
-                    <p>Test how quickly you can react.</p>
-                    <button onClick={() => handleGameClick("numberRush")}>
-                        COMING SOON!
-                    </button>
-                </div>
-
-
-
-                <div className="module-card">
-                    <Mouse />
-                    <h3>DON'T CLICK</h3>
-                    <p>Improve your clicking precision.</p>
-                    <button onClick={() => handleGameClick("dontClick")}>
-                        COMING SOON!
-                    </button>
-                </div>
-
-                {/*<div className="module-card">
-          <Timer />
-          <h3>F1 REACTION</h3>
-          <p>Test your reaction when lights go out.</p>
-          <button onClick={() => handleGameClick("reaction", true)}>
-            LAUNCH
-          </button>
-        </div>*/}
-
-                <div className="module-card">
-                    <Mouse />
-                    <h3>REFLEX SWITCH</h3>
-                    <p>Test your accuracy and control.</p>
-                    <button onClick={() => handleGameClick("reflexSwitch")}>
-                        COMING SOON!
                     </button>
                 </div>
             </div>

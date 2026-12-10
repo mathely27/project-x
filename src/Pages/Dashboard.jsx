@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import WelcomeCard from "../Components/WelcomeCard";
 import StatsCard from "../Components/StatsCard";
 import ActiveModules from "../Components/ActiveModules";
+import "./DashboardMotion.css";
 
 import MemoryTyping from "./MemoryTyping";
 import ColorClash from "./ColorClash";
@@ -130,15 +131,20 @@ function Dashboard() {
               <div className="topbar-actions">
                 <button
                   type="button"
+                  className="theme-toggle"
                   onClick={toggleTheme}
                   title={
                     theme === "dark"
                       ? "Switch to light theme"
                       : "Switch to dark theme"
                   }
-                  aria-label="Toggle theme"
+                  role="switch"
+                  aria-label="Light theme"
+                  aria-checked={theme === "light"}
                 >
-                  {theme === "dark" ? <Sun /> : <Moon />}
+                  <span className="theme-toggle-thumb" aria-hidden="true">
+                    {theme === "dark" ? <Moon size={15} /> : <Sun size={15} />}
+                  </span>
                 </button>
 
                 <button type="button">
