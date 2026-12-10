@@ -8,64 +8,49 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-import { useAuth } from "../Context/AuthContext";
+import { supabase } from "../lib/supabaseClient";
 import "./Auth.css";
 
 export default function Auth() {
   const navigate = useNavigate();
-  const { login } = useAuth();
 
-  const [stageName, setStageName] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (isSubmitting) return;
+
     setError("");
+    const enteredEmail = email.trim().toLowerCase();
 
-    const enteredStageName = stageName.trim().toLowerCase();
-
-    if (!enteredStageName || !password) {
-      setError("Please enter your stage name and password.");
+    if (!enteredEmail || !password) {
+      setError("Please enter your email and password.");
       return;
     }
 
-    let accounts = [];
+    setIsSubmitting(true);
 
     try {
-      accounts = JSON.parse(
-        localStorage.getItem("clutchAccounts") || "[]"
-      );
+      const { error: loginError } = await supabase.auth.signInWithPassword({
+        email: enteredEmail,
+        password,
+      });
 
-      if (!Array.isArray(accounts)) {
-        setError("Saved account data is invalid.");
+      if (loginError) {
+        setError(loginError.message);
         return;
       }
+
+      navigate("/dashboard", { replace: true });
     } catch {
-      setError("Unable to read saved accounts. Please try again.");
-      return;
+      setError("Could not connect. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const account = accounts.find(
-      (item) =>
-        item.stageName?.trim().toLowerCase() === enteredStageName &&
-        item.password === password
-    );
-
-    if (!account) {
-      setError("Incorrect stage name or password.");
-      return;
-    }
-
-    login({
-      stageName: account.stageName,
-      email: account.email,
-      favouriteGame: account.favouriteGame,
-    });
-
-    navigate("/dashboard", { replace: true });
   }
 
   return (
@@ -76,13 +61,13 @@ export default function Auth() {
             <label className="auth-input">
               <UserRound size={20} />
               <input
-                type="text"
-                placeholder="Stage Name"
-                aria-label="Stage Name"
+                type="email"
+                placeholder="Email"
+                aria-label="Email"
                 autoComplete="username"
-                value={stageName}
+                value={email}
                 onChange={(event) => {
-                  setStageName(event.target.value);
+                  setEmail(event.target.value);
                   setError("");
                 }}
                 required
@@ -119,15 +104,6 @@ export default function Auth() {
             </label>
 
             <div className="auth-options">
-              <label className="remember-option">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(event) => setRememberMe(event.target.checked)}
-                />
-                <span>Remember me</span>
-              </label>
-
               <button
                 type="button"
                 className="auth-link"
@@ -148,8 +124,8 @@ export default function Auth() {
               </p>
             )}
 
-            <button className="auth-primary" type="submit">
-              Login
+            <button className="auth-primary" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Logging in…" : "Login"}
               <ArrowRight size={19} />
             </button>
           </form>
