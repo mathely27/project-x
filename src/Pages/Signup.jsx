@@ -8,10 +8,9 @@ import {
   ArrowRight,
 } from "lucide-react";
 
+import AuthLayout from "../Components/AuthLayout";
 import { supabase } from "../lib/supabaseClient";
 import { usernameCredentials } from "../lib/usernameAuth";
-
-import "./Signup.css";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -66,74 +65,70 @@ export default function Signup() {
   }
 
   return (
-    <div className="auth-page">
-      <main className="login-wrapper">
-        <section className="auth-card signup-card">
-          <form onSubmit={handleSubmit} noValidate>
-            <label className="auth-input">
-              <UserRound size={20} />
-              <input
-                type="text"
-                placeholder="Username"
-                aria-label="Username"
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={username}
-                onChange={(event) => {
-                  setUsername(event.target.value);
-                  setError("");
-                }}
-                required
-              />
-            </label>
+    <AuthLayout title="Sign up">
+      <form onSubmit={handleSubmit} noValidate>
+        <label className="auth-input">
+          <UserRound size={20} />
+          <input
+            type="text"
+            placeholder="Username"
+            aria-label="Username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={username}
+            onChange={(event) => {
+              setUsername(event.target.value);
+              setError("");
+            }}
+            required
+          />
+        </label>
 
-            <label className="auth-input">
-              <LockKeyhole size={20} />
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                placeholder="Password (minimum 8 characters)"
-                aria-label="Password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  setError("");
-                }}
-                required
-              />
+        <label className="auth-input">
+          <LockKeyhole size={20} />
+          <input
+            type={showPassword ? "text" : "password"}
+            name="password"
+            placeholder="Password (minimum 8 characters)"
+            aria-label="Password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setError("");
+            }}
+            required
+          />
 
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() => setShowPassword((previous) => !previous)}
-                aria-label="Toggle password visibility"
-              >
-                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-              </button>
-            </label>
+          <button
+            type="button"
+            className="password-toggle"
+            onClick={() => setShowPassword((previous) => !previous)}
+            aria-label="Toggle password visibility"
+          >
+            {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+          </button>
+        </label>
 
-            {error && (
-              <p className="auth-form-message auth-form-error" role="alert">
-                {error}
-              </p>
-            )}
-
-            <button className="auth-primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Signing up…" : "Sign Up"}
-              <ArrowRight size={19} />
-            </button>
-          </form>
-
-          <p className="auth-switch">
-            Already have an account?{" "}
-            <button type="button" onClick={() => navigate("/login")}>
-              Login
-            </button>
+        {error && (
+          <p className="auth-form-message auth-form-error" role="alert">
+            {error}
           </p>
-        </section>
-      </main>
-    </div>
+        )}
+
+        <button className="auth-primary" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Signing up…" : "Sign Up"}
+          <ArrowRight size={19} />
+        </button>
+      </form>
+
+      <p className="auth-switch">
+        Already have an account?{" "}
+        <button type="button" onClick={() => navigate("/login")}>
+          Login
+        </button>
+      </p>
+    </AuthLayout>
   );
 }
