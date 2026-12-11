@@ -5,6 +5,7 @@ import ColorClash from "./Pages/ColorClash";
 import F1Reaction from "./Pages/F1Reaction";
 import CpsTest from "./Pages/CpsTest";
 import Landing from "./Pages/Landing";
+import NotFound from "./Pages/NotFound";
 
 //matheelyyy
 import Auth from "./Pages/Auth";
@@ -31,6 +32,7 @@ function App() {
 
                 <Route path="/cps-king" element={<CpsTest />} />
                 <Route path="/cps-test" element={<CpsTest />} />
+                <Route path="*" element={<NotFound />} />
             </Routes>
         </BrowserRouter>
     );
