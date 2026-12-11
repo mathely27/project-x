@@ -9,12 +9,13 @@ import {
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
+import { usernameCredentials } from "../lib/usernameAuth";
 import "./Auth.css";
 
 export default function Auth() {
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,10 +26,10 @@ export default function Auth() {
     if (isSubmitting) return;
 
     setError("");
-    const enteredEmail = email.trim().toLowerCase();
+    const credentials = usernameCredentials(username);
 
-    if (!enteredEmail || !password) {
-      setError("Please enter your email and password.");
+    if (!credentials || !password) {
+      setError("Enter a valid username and your password.");
       return;
     }
 
@@ -36,12 +37,14 @@ export default function Auth() {
 
     try {
       const { error: loginError } = await supabase.auth.signInWithPassword({
-        email: enteredEmail,
+        email: credentials.email,
         password,
       });
 
       if (loginError) {
-        setError(loginError.message);
+        setError(loginError.code === "invalid_credentials"
+          ? "Incorrect username or password."
+          : loginError.message);
         return;
       }
 
@@ -61,13 +64,15 @@ export default function Auth() {
             <label className="auth-input">
               <UserRound size={20} />
               <input
-                type="email"
-                placeholder="Email"
-                aria-label="Email"
+                type="text"
+                placeholder="Username"
+                aria-label="Username"
                 autoComplete="username"
-                value={email}
+                autoCapitalize="none"
+                spellCheck={false}
+                value={username}
                 onChange={(event) => {
-                  setEmail(event.target.value);
+                  setUsername(event.target.value);
                   setError("");
                 }}
                 required
@@ -102,18 +107,6 @@ export default function Auth() {
                 )}
               </button>
             </label>
-
-            <div className="auth-options">
-              <button
-                type="button"
-                className="auth-link"
-                onClick={() =>
-                  setError("Password reset is not available yet.")
-                }
-              >
-                Forgot password?
-              </button>
-            </div>
 
             {error && (
               <p
