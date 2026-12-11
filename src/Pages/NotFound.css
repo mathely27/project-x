@@ -1,41 +1,18 @@
 .not-found {
   display: flex;
   min-height: 100vh;
+  min-height: 100svh;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  padding: 24px 16px;
-  background: var(--page-bg);
-  color: var(--text-main);
+  gap: clamp(8px, 2vw, 18px);
+  padding: 24px 8px;
+  background: #000;
+  color: #fff;
   text-align: center;
 }
 
-.not-found-code {
+.not-found-text {
   display: block;
   max-width: 100%;
-  color: var(--peach);
-}
-
-.not-found h1 {
-  font-size: clamp(1.25rem, 4vw, 2rem);
-}
-
-.not-found-home {
-  padding: 12px 20px;
-  border: 2px solid var(--border-color);
-  background: var(--peach);
-  box-shadow: 4px 4px 0 var(--border-color);
-  color: #111;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.not-found-home:hover {
-  background: var(--orange);
-}
-
-.not-found-home:focus-visible {
-  outline: 2px solid var(--text-main);
-  outline-offset: 4px;
 }
