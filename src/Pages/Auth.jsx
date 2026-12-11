@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   UserRound,
   LockKeyhole,
@@ -57,9 +57,13 @@ export default function Auth() {
   }
 
   return (
-    <div className="auth-page">
+    <div className="auth-page clutch-login">
       <main className="login-wrapper">
-        <section className="auth-card">
+        <section className="auth-card" aria-labelledby="login-title">
+          <header className="clutch-login-header">
+            <Link className="clutch-login-brand" to="/">Clutch</Link>
+            <h1 id="login-title">Log in</h1>
+          </header>
           <form onSubmit={handleSubmit} noValidate>
             <label className="auth-input">
               <UserRound size={20} />
@@ -118,7 +122,7 @@ export default function Auth() {
             )}
 
             <button className="auth-primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Logging in…" : "Login"}
+              {isSubmitting ? "Logging in…" : "Log in"}
               <ArrowRight size={19} />
             </button>
           </form>
