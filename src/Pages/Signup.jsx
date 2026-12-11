@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  UserRound,
-  LockKeyhole,
   Eye,
   EyeOff,
   ArrowRight,
@@ -67,8 +65,7 @@ export default function Signup() {
   return (
     <AuthLayout title="Sign up">
       <form onSubmit={handleSubmit} noValidate>
-        <label className="auth-input">
-          <UserRound size={20} />
+        <div className="auth-input">
           <input
             type="text"
             placeholder="Username"
@@ -83,14 +80,13 @@ export default function Signup() {
             }}
             required
           />
-        </label>
+        </div>
 
-        <label className="auth-input">
-          <LockKeyhole size={20} />
+        <div className="auth-input">
           <input
             type={showPassword ? "text" : "password"}
             name="password"
-            placeholder="Password (minimum 8 characters)"
+            placeholder="Password"
             aria-label="Password"
             autoComplete="new-password"
             value={password}
@@ -109,7 +105,7 @@ export default function Signup() {
           >
             {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
           </button>
-        </label>
+        </div>
 
         {error && (
           <p className="auth-form-message auth-form-error" role="alert">
