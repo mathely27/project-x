@@ -3,12 +3,13 @@ import { House } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import BackgroundPixelStars from "../Components/BackgroundPixelStars";
 import "./CpsTest.css";
+import "./ColorClash.css";
 
 const GAME_DURATION = 5;
 
 export default function CpsTest({ onBack }) {
   const navigate = useNavigate();
-  const [gameState, setGameState] = useState("IDLE");
+  const [gameState, setGameState] = useState("INTRO");
   const [clicks, setClicks] = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [bestCps, setBestCps] = useState(() => {
@@ -18,6 +19,15 @@ export default function CpsTest({ onBack }) {
 
   const timerRef = useRef(null);
   const clicksRef = useRef(0);
+
+  const startGame = () => {
+  clearInterval(timerRef.current);
+
+  clicksRef.current = 0;
+  setClicks(0);
+  setTimeLeft(GAME_DURATION);
+  setGameState("IDLE");
+ };
 
   const handleBack = () => {
     clearInterval(timerRef.current);
@@ -93,6 +103,45 @@ export default function CpsTest({ onBack }) {
     if (num >= 6) return "FAST CLICKER";
     return "CASUAL CLICKER";
   };
+
+  if (gameState === "INTRO") {
+  return (
+    <div className="cc-game">
+      <BackgroundPixelStars />
+
+      <button className="back-button" onClick={handleBack}>
+        <House size={44} />
+      </button>
+
+      <div className="cc-glow cc-glow-one" />
+      <div className="cc-glow cc-glow-two" />
+
+      <div className="cc-intro">
+        <div className="cc-mini-label">SPEED CHALLENGE</div>
+
+        <h1 className="cc-title">
+          CPS <span>KING</span>
+        </h1>
+
+        <p className="cc-subtitle">
+          How fast can your fingers go?
+        </p>
+
+        <div className="cc-example">
+          <span className="cc-example-label">YOUR CHALLENGE</span>
+          <div className="cc-example-word" style={{ color: "#22c55e" }}>
+            5 SECONDS
+          </div>
+          <p>Click as many times as possible!</p>
+        </div>
+
+        <button className="cc-start-btn" onClick={startGame}>
+          START GAME
+        </button>
+      </div>
+    </div>
+  );
+}
 
   return (
     <div className="cps-game">
