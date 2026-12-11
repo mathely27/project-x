@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   UserRound,
-  Mail,
   LockKeyhole,
   Eye,
   EyeOff,
@@ -10,54 +9,26 @@ import {
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
+import { usernameCredentials } from "../lib/usernameAuth";
 
 import "./Signup.css";
 
 export default function Signup() {
   const navigate = useNavigate();
-  
-
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const [formData, setFormData] = useState({
-    stageName: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
-
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-
- function handleChange(event) {
-    const { name, value } = event.target;
-
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-
-    setError("");
-  }
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (isSubmitting) return;
+
     setError("");
-    setMessage("");
-
-    const stageName = formData.stageName.trim();
-    const email = formData.email.trim().toLowerCase();
-    const password = formData.password;
-    const confirmPassword = formData.confirmPassword;
-
-    if (!stageName || !email || !password || !confirmPassword) {
-      setError("Please fill in all required fields.");
-      return;
-    }
-
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError("Please enter a valid email address.");
+    const credentials = usernameCredentials(username);
+    if (!credentials) {
+      setError("Use 3–24 letters, numbers, or underscores for your username.");
       return;
     }
 
@@ -66,28 +37,32 @@ export default function Signup() {
       return;
     }
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
+    setIsSubmitting(true);
+
+    try {
+      const { data, error: signupError } = await supabase.auth.signUp({
+        email: credentials.email,
+        password,
+        options: { data: { stageName: credentials.username } },
+      });
+
+      if (signupError) {
+        const duplicate = ["user_already_exists", "email_exists"].includes(signupError.code);
+        setError(duplicate ? "That username is already taken." : signupError.message);
+        return;
+      }
+
+      if (!data.session) {
+        setError("Username signup is unavailable. Please contact the app owner.");
+        return;
+      }
+
+      navigate("/dashboard", { replace: true });
+    } catch {
+      setError("Could not connect. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const { data, error: signupError } = await supabase.auth.signUp({
-  email,
-  password,
-  options: { data: { stageName } },
-});
-
-if (signupError) {
-  setError(signupError.message);
-  return;
-}
-
-if (!data.session) {
-  setMessage("Check your email to confirm your account, then log in.");
-  return;
-}
-
-navigate("/dashboard", { replace: true });
   }
 
   return (
@@ -99,26 +74,17 @@ navigate("/dashboard", { replace: true });
               <UserRound size={20} />
               <input
                 type="text"
-                name="stageName"
-                placeholder="Stage Name"
-                aria-label="Stage Name"
-                autoComplete="nickname"
-                value={formData.stageName}
-                onChange={handleChange}
+                placeholder="Username"
+                aria-label="Username"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={username}
+                onChange={(event) => {
+                  setUsername(event.target.value);
+                  setError("");
+                }}
                 required
-              />
-            </label>
-
-            <label className="auth-input">
-              <Mail size={20} />
-              <input
-                type="email"
-                name="email"
-                placeholder="Email address (Optional)"
-                aria-label="Email address (Optional)"
-                autoComplete="email"
-                value={formData.email}
-                onChange={handleChange}
               />
             </label>
 
@@ -130,8 +96,11 @@ navigate("/dashboard", { replace: true });
                 placeholder="Password (minimum 8 characters)"
                 aria-label="Password"
                 autoComplete="new-password"
-                value={formData.password}
-                onChange={handleChange}
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError("");
+                }}
                 required
               />
 
@@ -145,45 +114,14 @@ navigate("/dashboard", { replace: true });
               </button>
             </label>
 
-            <label className="auth-input">
-              <LockKeyhole size={20} />
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                name="confirmPassword"
-                placeholder="Confirm password"
-                aria-label="Confirm password"
-                autoComplete="new-password"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                required
-              />
-
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() =>
-                  setShowConfirmPassword((previous) => !previous)
-                }
-                aria-label="Toggle confirm password visibility"
-              >
-                {showConfirmPassword ? (
-                  <EyeOff size={19} />
-                ) : (
-                  <Eye size={19} />
-                )}
-              </button>
-            </label>
-
-            {message && <p role="status">{message}</p>}
-
             {error && (
               <p className="auth-form-message auth-form-error" role="alert">
                 {error}
               </p>
             )}
 
-            <button className="auth-primary" type="submit">
-              Sign Up
+            <button className="auth-primary" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Signing up…" : "Sign Up"}
               <ArrowRight size={19} />
             </button>
           </form>
