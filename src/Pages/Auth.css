@@ -394,37 +394,48 @@
   }
 }
 
-.clutch-login {
+.clutch-auth {
+  position: relative;
+  isolation: isolate;
   padding: 32px 20px;
-  background-color: var(--page-bg);
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--text-main) 16%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 24px 24px;
+  background: var(--page-bg);
   color: var(--text-main);
   font-family: inherit;
 }
 
-.clutch-login .login-wrapper {
+.clutch-auth .clutch-auth-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.clutch-auth .login-wrapper {
+  position: relative;
+  z-index: 1;
   max-width: 460px;
 }
 
-.clutch-login .auth-card {
+@media (prefers-reduced-motion: reduce) {
+  .clutch-auth .clutch-auth-glow {
+    display: none;
+  }
+}
+
+.clutch-auth .auth-card {
   padding: clamp(24px, 6vw, 42px);
   background: var(--sidebar-bg);
   border: 3px solid var(--border-color);
   border-radius: 0;
-  box-shadow: 7px 7px 0 var(--border-color);
+  box-shadow: 7px 7px 0 var(--orange);
 }
 
-.clutch-login-header {
+.clutch-auth-header {
   margin-bottom: 24px;
 }
 
-.clutch-login-brand {
+.clutch-auth-brand {
   display: inline-block;
-  color: var(--text-main);
+  color: var(--peach);
   font-size: clamp(36px, 9vw, 50px);
   font-weight: 900;
   font-style: italic;
@@ -433,16 +444,16 @@
   text-decoration: none;
 }
 
-.clutch-login-header h1 {
+.clutch-auth-header h1 {
   margin-top: 12px;
   font-size: 17px;
 }
 
-.clutch-login .auth-card form {
+.clutch-auth .auth-card form {
   gap: 14px;
 }
 
-.clutch-login .auth-input {
+.clutch-auth .auth-input {
   min-height: 54px;
   padding-inline: 14px;
   gap: 12px;
@@ -452,31 +463,31 @@
   color: var(--text-main);
 }
 
-.clutch-login .auth-input:focus-within {
+.clutch-auth .auth-input:focus-within {
   border-color: var(--peach);
   box-shadow: 0 0 0 1px var(--peach);
 }
 
-.clutch-login .auth-input input {
+.clutch-auth .auth-input input {
   height: 50px;
   color: var(--text-main);
   font-size: 16px;
 }
 
-.clutch-login .auth-input input::placeholder,
-.clutch-login .auth-switch {
+.clutch-auth .auth-input input::placeholder,
+.clutch-auth .auth-switch {
   color: var(--text-secondary);
 }
 
-.clutch-login .password-toggle {
+.clutch-auth .password-toggle {
   color: var(--text-main);
 }
 
-.clutch-login .password-toggle:hover {
+.clutch-auth .password-toggle:hover {
   background: var(--sidebar-bg);
 }
 
-.clutch-login .auth-primary {
+.clutch-auth .auth-primary {
   min-height: 52px;
   border-color: var(--border-color);
   border-radius: 0;
@@ -485,27 +496,27 @@
   font-size: 17px;
 }
 
-.clutch-login .auth-primary:not(:disabled):hover {
+.clutch-auth .auth-primary:not(:disabled):hover {
   background: var(--orange);
 }
 
-.clutch-login .auth-primary:disabled {
+.clutch-auth .auth-primary:disabled {
   opacity: 0.7;
   cursor: wait;
   transform: none;
 }
 
-.clutch-login .auth-switch {
+.clutch-auth .auth-switch {
   margin-top: 24px;
 }
 
-.clutch-login .auth-switch button {
+.clutch-auth .auth-switch button {
   color: var(--text-main);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.clutch-login-brand:focus-visible {
+.clutch-auth-brand:focus-visible {
   outline: 3px solid var(--orange);
   outline-offset: 4px;
 }
