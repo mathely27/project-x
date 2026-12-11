@@ -3,10 +3,11 @@ import { House } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import BackgroundPixelStars from "../Components/BackgroundPixelStars";
 import "./F1Reaction.css";
+import "./ColorClash.css";
 
 export default function F1Reaction({ onBack }) {
   const navigate = useNavigate();
-  const [gameState, setGameState] = useState("IDLE");
+  const [gameState, setGameState] = useState("INTRO");
   const [litTowers, setLitTowers] = useState(0);
   const [reactionTime, setReactionTime] = useState(null);
   const [bestTime, setBestTime] = useState(() => {
@@ -28,6 +29,10 @@ export default function F1Reaction({ onBack }) {
   useEffect(() => {
     bestTimeRef.current = bestTime;
   }, [bestTime]);
+
+  const startGame = () => {
+   setGameState("IDLE");
+  };
 
   const clearAllTimers = () => {
     sequenceTimeoutsRef.current.forEach((t) => clearTimeout(t));
@@ -76,11 +81,13 @@ export default function F1Reaction({ onBack }) {
 
   const handleTrigger = () => {
     const currentState = gameStateRef.current;
+    if (currentState === "INTRO") return;
 
     if (currentState === "IDLE" || currentState === "RESULT" || currentState === "JUMP_START") {
       startSequence();
       return;
     }
+
 
     if (currentState === "COUNTDOWN") {
       if (performance.now() - startTimestampRef.current < 200) {
@@ -129,6 +136,47 @@ export default function F1Reaction({ onBack }) {
     const ms = Math.floor((seconds - sec) * 1000);
     return `${sec.toString().padStart(2, "0")}.${ms.toString().padStart(3, "0")}`;
   };
+
+  if (gameState === "INTRO") {
+  return (
+    <div className="cc-game">
+      <BackgroundPixelStars />
+
+      <button className="back-button" onClick={handleBack}>
+        <House size={44} />
+      </button>
+
+      <div className="cc-glow cc-glow-one" />
+      <div className="cc-glow cc-glow-two" />
+
+      <div className="cc-intro">
+        <div className="cc-mini-label">REACTION GAME</div>
+
+        <h1 className="cc-title">
+          F1 <span>REACTION</span>
+        </h1>
+
+        <p className="cc-subtitle">
+          Test your reflexes. Beat the lights.
+        </p>
+
+        <div className="cc-example">
+          <span className="cc-example-label">YOUR CHALLENGE</span>
+
+          <div className="cc-example-word" style={{ color: "#ef4444" }}>
+            LIGHTS OUT!
+          </div>
+
+          <p>React as fast as possible!</p>
+        </div>
+
+        <button className="cc-start-btn" onClick={startGame}>
+          START GAME
+        </button>
+      </div>
+    </div>
+  );
+}
 
   return (
     <div className="f1-game" onClick={handleTrigger}>
