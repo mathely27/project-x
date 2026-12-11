@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  UserRound,
-  LockKeyhole,
   Eye,
   EyeOff,
   ArrowRight,
 } from "lucide-react";
 
 import AuthLayout from "../Components/AuthLayout";
+import AuthParticleBackground from "../Components/AuthParticleBackground";
 import { supabase } from "../lib/supabaseClient";
 import { usernameCredentials } from "../lib/usernameAuth";
 
@@ -57,10 +56,9 @@ export default function Auth() {
   }
 
   return (
-    <AuthLayout title="Log in">
+    <AuthLayout title="Log in" background={<AuthParticleBackground />}>
       <form onSubmit={handleSubmit} noValidate>
-        <label className="auth-input">
-          <UserRound size={20} />
+        <div className="auth-input">
           <input
             type="text"
             placeholder="Username"
@@ -75,10 +73,9 @@ export default function Auth() {
             }}
             required
           />
-        </label>
+        </div>
 
-        <label className="auth-input">
-          <LockKeyhole size={20} />
+        <div className="auth-input">
           <input
             type={showPassword ? "text" : "password"}
             placeholder="Password"
@@ -104,7 +101,7 @@ export default function Auth() {
               <Eye size={19} />
             )}
           </button>
-        </label>
+        </div>
 
         {error && (
           <p
