@@ -1,0 +1,36 @@
+.player-profile {
+  max-width: 34rem;
+}
+
+.player-profile fieldset {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.player-profile label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.player-profile input,
+.player-profile textarea,
+.player-profile button {
+  padding: 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.player-profile textarea {
+  resize: vertical;
+}
+
+.player-profile button {
+  justify-self: start;
+  cursor: pointer;
+}

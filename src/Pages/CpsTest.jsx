@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { House } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../Context/AuthContext";
+import { savePersonalBest } from "../lib/personalBests";
 import BackgroundPixelStars from "../Components/BackgroundPixelStars";
 import "./CpsTest.css";
 import "./ColorClash.css";
@@ -9,6 +11,8 @@ const GAME_DURATION = 5;
 
 export default function CpsTest({ onBack }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const [saveFailed, setSaveFailed] = useState(false);
   const [gameState, setGameState] = useState("INTRO");
   const [clicks, setClicks] = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
@@ -19,15 +23,6 @@ export default function CpsTest({ onBack }) {
 
   const timerRef = useRef(null);
   const clicksRef = useRef(0);
-
-  const startGame = () => {
-  clearInterval(timerRef.current);
-
-  clicksRef.current = 0;
-  setClicks(0);
-  setTimeLeft(GAME_DURATION);
-  setGameState("IDLE");
- };
 
   const handleBack = () => {
     clearInterval(timerRef.current);
@@ -43,6 +38,12 @@ export default function CpsTest({ onBack }) {
     setGameState("FINISHED");
 
     const finalCps = parseFloat((clicksRef.current / GAME_DURATION).toFixed(1));
+    if (user) {
+      void savePersonalBest(user.id, "cps", finalCps).then((error) => {
+        if (error) setSaveFailed(true);
+      });
+    }
+
     const currentBest = localStorage.getItem("clutch_cps_best");
     const numBest = currentBest ? parseFloat(currentBest) : 0;
 
@@ -85,6 +86,7 @@ export default function CpsTest({ onBack }) {
     clicksRef.current = 0;
     setClicks(0);
     setTimeLeft(GAME_DURATION);
+    setSaveFailed(false);
     setGameState("IDLE");
   };
 
@@ -105,47 +107,48 @@ export default function CpsTest({ onBack }) {
   };
 
   if (gameState === "INTRO") {
-  return (
-    <div className="cc-game">
-      <BackgroundPixelStars />
+    return (
+      <div className="cc-game">
+        <BackgroundPixelStars />
 
-      <button className="back-button" onClick={handleBack}>
-        <House size={44} />
-      </button>
-
-      <div className="cc-glow cc-glow-one" />
-      <div className="cc-glow cc-glow-two" />
-
-      <div className="cc-intro">
-        <div className="cc-mini-label">SPEED CHALLENGE</div>
-
-        <h1 className="cc-title">
-          CPS <span>KING</span>
-        </h1>
-
-        <p className="cc-subtitle">
-          How fast can your fingers go?
-        </p>
-
-        <div className="cc-example">
-          <span className="cc-example-label">YOUR CHALLENGE</span>
-          <div className="cc-example-word" style={{ color: "#22c55e" }}>
-            5 SECONDS
-          </div>
-          <p>Click as many times as possible!</p>
-        </div>
-
-        <button className="cc-start-btn" onClick={startGame}>
-          START GAME
+        <button className="back-button" onClick={handleBack}>
+          <House size={44} />
         </button>
+
+        <div className="cc-glow cc-glow-one" />
+        <div className="cc-glow cc-glow-two" />
+
+        <div className="cc-intro">
+          <div className="cc-mini-label">SPEED CHALLENGE</div>
+
+          <h1 className="cc-title">
+            CPS <span>KING</span>
+          </h1>
+
+          <p className="cc-subtitle">
+            How fast can your fingers go?
+          </p>
+
+          <div className="cc-example">
+            <span className="cc-example-label">YOUR CHALLENGE</span>
+            <div className="cc-example-word" style={{ color: "#22c55e" }}>
+              5 SECONDS
+            </div>
+            <p>Click as many times as possible!</p>
+          </div>
+
+          <button className="cc-start-btn" onClick={resetGame}>
+            START GAME
+          </button>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   return (
     <div className="cps-game">
       <BackgroundPixelStars />
+      {saveFailed && <p role="alert">Could not save your best CPS.</p>}
 
       <button className="back-button" onClick={handleBack}>
         <House size={44} />

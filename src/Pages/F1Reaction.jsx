@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { House } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import BackgroundPixelStars from "../Components/BackgroundPixelStars";
@@ -15,7 +15,7 @@ export default function F1Reaction({ onBack }) {
     return saved ? parseFloat(saved) : null;
   });
 
-  const gameStateRef = useRef("IDLE");
+  const gameStateRef = useRef("INTRO");
   const bestTimeRef = useRef(bestTime);
   const sequenceTimeoutsRef = useRef([]);
   const lightsOutTimerRef = useRef(null);
@@ -31,7 +31,7 @@ export default function F1Reaction({ onBack }) {
   }, [bestTime]);
 
   const startGame = () => {
-   setGameState("IDLE");
+    setGameState("IDLE");
   };
 
   const clearAllTimers = () => {
@@ -88,7 +88,6 @@ export default function F1Reaction({ onBack }) {
       return;
     }
 
-
     if (currentState === "COUNTDOWN") {
       if (performance.now() - startTimestampRef.current < 200) {
         return;
@@ -115,11 +114,13 @@ export default function F1Reaction({ onBack }) {
     }
   };
 
+  const triggerFromKeyboard = useEffectEvent(handleTrigger);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.code === "Space") {
+      if (e.code === "Space" && gameStateRef.current !== "INTRO" && !e.repeat) {
         e.preventDefault();
-        handleTrigger();
+        triggerFromKeyboard();
       }
     };
 
@@ -138,45 +139,45 @@ export default function F1Reaction({ onBack }) {
   };
 
   if (gameState === "INTRO") {
-  return (
-    <div className="cc-game">
-      <BackgroundPixelStars />
+    return (
+      <div className="cc-game">
+        <BackgroundPixelStars />
 
-      <button className="back-button" onClick={handleBack}>
-        <House size={44} />
-      </button>
+        <button className="back-button" onClick={handleBack}>
+          <House size={44} />
+        </button>
 
-      <div className="cc-glow cc-glow-one" />
-      <div className="cc-glow cc-glow-two" />
+        <div className="cc-glow cc-glow-one" />
+        <div className="cc-glow cc-glow-two" />
 
-      <div className="cc-intro">
-        <div className="cc-mini-label">REACTION GAME</div>
+        <div className="cc-intro">
+          <div className="cc-mini-label">REACTION GAME</div>
 
-        <h1 className="cc-title">
-          F1 <span>REACTION</span>
-        </h1>
+          <h1 className="cc-title">
+            F1 <span>REACTION</span>
+          </h1>
 
-        <p className="cc-subtitle">
-          Test your reflexes. Beat the lights.
-        </p>
+          <p className="cc-subtitle">
+            Test your reflexes. Beat the lights.
+          </p>
 
-        <div className="cc-example">
-          <span className="cc-example-label">YOUR CHALLENGE</span>
+          <div className="cc-example">
+            <span className="cc-example-label">YOUR CHALLENGE</span>
 
-          <div className="cc-example-word" style={{ color: "#ef4444" }}>
-            LIGHTS OUT!
+            <div className="cc-example-word" style={{ color: "#ef4444" }}>
+              LIGHTS OUT!
+            </div>
+
+            <p>React as fast as possible!</p>
           </div>
 
-          <p>React as fast as possible!</p>
+          <button className="cc-start-btn" onClick={startGame}>
+            START GAME
+          </button>
         </div>
-
-        <button className="cc-start-btn" onClick={startGame}>
-          START GAME
-        </button>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   return (
     <div className="f1-game" onClick={handleTrigger}>

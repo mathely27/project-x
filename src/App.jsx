@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Snowfall from "./Components/Snowfall";
 import Dashboard from "./Pages/Dashboard";
 import MemoryTyping from "./Pages/MemoryTyping";
 import ColorClash from "./Pages/ColorClash";
@@ -14,6 +15,7 @@ import Signup from "./Pages/Signup";
 function App() {
     return (
         <BrowserRouter>
+            <Snowfall />
             <Routes>
 
 
