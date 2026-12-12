@@ -2,11 +2,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import WinterMusic from "../Components/WinterMusic";
 import WelcomeCard from "../Components/WelcomeCard";
 import StatsCard from "../Components/StatsCard";
 import ActiveModules from "../Components/ActiveModules";
+import PlayerProfile from "../Components/PlayerProfile";
 import "./DashboardMotion.css";
 
+import TypingSpeed from "./TypingSpeed";
 import MemoryTyping from "./MemoryTyping";
 import ColorClash from "./ColorClash";
 import F1Reaction from "./F1Reaction";
@@ -20,7 +23,6 @@ import {
   Keyboard,
   Mouse,
   Timer,
-  Trophy,
   Search,
   Moon,
   Sun,
@@ -31,6 +33,7 @@ import {
 
 function Dashboard() {
   const [activeMenu, setActiveMenu] = useState("dashboard");
+  const [gameQuery, setGameQuery] = useState("");
 
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
@@ -52,7 +55,9 @@ function Dashboard() {
 
   return (
     <>
-      {activeMenu === "typing" ? (
+      {activeMenu === "typingSpeed" ? (
+        <TypingSpeed onBack={() => setActiveMenu("dashboard")} />
+      ) : activeMenu === "typing" ? (
         <MemoryTyping onBack={() => setActiveMenu("dashboard")} />
       ) : activeMenu === "colorClash" ? (
         <ColorClash onBack={() => setActiveMenu("dashboard")} />
@@ -64,7 +69,7 @@ function Dashboard() {
         <div className="dashboard">
           <aside className="sidebar">
             <div className="logo">
-              <h1>Clutch</h1>
+              <h1><button type="button" onClick={() => setActiveMenu("dashboard")}>Clutch</button></h1>
             </div>
 
             <nav>
@@ -72,8 +77,18 @@ function Dashboard() {
                 className={activeMenu === "dashboard" ? "active" : ""}
                 onClick={() => setActiveMenu("dashboard")}
               >
+                <span className="snow-cap" data-snow-drift="full" data-snow-surface aria-hidden="true" />
                 <LayoutDashboard />
                 DASHBOARD
+              </p>
+
+              <p
+                className={activeMenu === "typingSpeed" ? "active" : ""}
+                onClick={() => openGame("typingSpeed")}
+              >
+                <span className="snow-cap" data-snow-drift="thin" data-snow-surface aria-hidden="true" />
+                <Keyboard />
+                TYPING SPEED
               </p>
 
               <p
@@ -96,17 +111,11 @@ function Dashboard() {
                 className={activeMenu === "reaction" ? "active" : ""}
                 onClick={() => openGame("reaction")}
               >
+                <span className="snow-cap" data-snow-drift="patch" data-snow-surface aria-hidden="true" />
                 <Timer />
                 REACTION TIME
               </p>
 
-              <p
-                className={activeMenu === "leaderboard" ? "active" : ""}
-                onClick={() => setActiveMenu("leaderboard")}
-              >
-                <Trophy />
-                LEADERBOARDS
-              </p>
             </nav>
 
             <div className="sidebar-bottom">
@@ -123,15 +132,27 @@ function Dashboard() {
 
           <main className="main-content">
             <div className="top-bar">
-              <div className="search-box">
-                <Search />
+              <span className="snow-cap" data-snow-surface aria-hidden="true" />
+              <div className="search-box game-search">
+                <Search aria-hidden="true" />
                 <input
-                  type="text"
-                  placeholder="FIND COMPETITORS....."
+                  type="search"
+                  aria-label="Find games"
+                  aria-controls="active-modules"
+                  placeholder="Find games"
+                  value={gameQuery}
+                  onChange={(event) => {
+                    setGameQuery(event.target.value);
+                    setActiveMenu("dashboard");
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") setGameQuery("");
+                  }}
                 />
               </div>
 
               <div className="topbar-actions">
+                <WinterMusic />
                 <button
                   type="button"
                   className="theme-toggle"
@@ -160,7 +181,9 @@ function Dashboard() {
                   onClick={() => {
                     if (!isAuthenticated) {
                       navigate("/login");
+                      return;
                     }
+                    setActiveMenu("profile");
                   }}
                 >
                   <UserCircle />
@@ -173,12 +196,17 @@ function Dashboard() {
               </div>
             </div>
 
-            <div className="dashboard-cards">
-              <WelcomeCard />
-              <StatsCard />
-            </div>
-
-            <ActiveModules setActiveMenu={openGame} />
+            {activeMenu === "profile" && user ? (
+              <PlayerProfile key={user.id} userId={user.id} username={user.stageName} />
+            ) : (
+              <>
+                <div className="dashboard-cards">
+                  <WelcomeCard />
+                  <StatsCard key={user?.id ?? "guest"} playerId={user?.id} />
+                </div>
+                <ActiveModules setActiveMenu={openGame} query={gameQuery} />
+              </>
+            )}
           </main>
         </div>
       )}

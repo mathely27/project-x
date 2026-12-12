@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { House } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../Context/AuthContext";
+import { savePersonalBest } from "../lib/personalBests";
 import BackgroundPixelStars from "../Components/BackgroundPixelStars";
 import "./CpsTest.css";
 
@@ -8,6 +10,8 @@ const GAME_DURATION = 5;
 
 export default function CpsTest({ onBack }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const [saveFailed, setSaveFailed] = useState(false);
   const [gameState, setGameState] = useState("IDLE");
   const [clicks, setClicks] = useState(0);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
@@ -33,6 +37,12 @@ export default function CpsTest({ onBack }) {
     setGameState("FINISHED");
 
     const finalCps = parseFloat((clicksRef.current / GAME_DURATION).toFixed(1));
+    if (user) {
+      void savePersonalBest(user.id, "cps", finalCps).then((error) => {
+        if (error) setSaveFailed(true);
+      });
+    }
+
     const currentBest = localStorage.getItem("clutch_cps_best");
     const numBest = currentBest ? parseFloat(currentBest) : 0;
 
@@ -75,6 +85,7 @@ export default function CpsTest({ onBack }) {
     clicksRef.current = 0;
     setClicks(0);
     setTimeLeft(GAME_DURATION);
+    setSaveFailed(false);
     setGameState("IDLE");
   };
 
@@ -97,6 +108,7 @@ export default function CpsTest({ onBack }) {
   return (
     <div className="cps-game">
       <BackgroundPixelStars />
+      {saveFailed && <p role="alert">Could not save your best CPS.</p>}
 
       <button className="back-button" onClick={handleBack}>
         <House size={44} />
